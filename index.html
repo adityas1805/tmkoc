@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TIDE LINE · Live Coastal Hazard Radar — SIH25039</title>
+<meta name="description" content="A crowdsourced ocean hazard reporting + live signal radar for India's coastline. SIH25039, INCOIS / Ministry of Earth Sciences." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<canvas id="ocean-bg" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <a class="nav-pill nav-brand" href="#top">🌊 <b>Tide&nbsp;Line</b></a>
+  <nav class="nav-pill nav-links">
+    <a href="#vibe">Why</a>
+    <a href="#how">How</a>
+    <a href="#radar">Radar</a>
+    <a href="#tea">Live Tea</a>
+    <a href="#resources">Resources</a>
+    <a href="#quake">Seismic</a>
+    <a href="#squad">Squad</a>
+  </nav>
+  <div class="nav-right">
+    <button class="nav-pill search-toggle" id="search-toggle" type="button" aria-expanded="false">🔍 Search a place</button>
+  </div>
+</header>
+
+<div class="search-bar" id="search-bar">
+  <input type="text" id="search-input" placeholder="Type a region… Kerala? Odisha? Goa?" />
+  <button class="search-submit" id="search-submit" type="button">Go</button>
+  <button class="search-close" id="search-close" type="button" aria-label="Close">✕</button>
+</div>
+
+<div class="alert-banner" id="alert-banner" hidden>
+  <div class="alert-banner-text">
+    <strong>🚨 Major Alert</strong>
+    <span id="alert-banner-message">—</span>
+  </div>
+  <button class="alert-banner-close" id="alert-banner-close" aria-label="Dismiss">✕</button>
+</div>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="hero-badge">✦ SIH25039 · INCOIS · Ministry of Earth Sciences</div>
+    <h1 class="hero-title">
+      Your coastline<br class="mobile-break">
+      just got a <span class="hero-underline">group chat.</span>
+    </h1>
+    <p class="hero-sub">
+      Citizen sightings + live news + Reddit chatter + real satellite radar,
+      all in one feed — so nobody finds out about a wave the slow way.
+    </p>
+    <div class="hero-actions">
+      <a href="#radar" class="btn btn-primary">Open the radar 🛰️</a>
+      <a href="#tea" class="btn btn-ghost">See live signal →</a>
+    </div>
+    <div class="hero-chips">
+      <div class="chip"><span class="chip-num"><span class="count-up" data-count="7516">0</span></span><span class="chip-label">km of coast watched</span></div>
+      <div class="chip"><span class="chip-num"><span class="count-up" data-count="6" data-pad="2">00</span></span><span class="chip-label">hazard types tracked</span></div>
+      <div class="chip"><span class="chip-num">&lt;<span class="count-up" data-count="90">0</span>s</span><span class="chip-label">target report speed</span></div>
+    </div>
+  </section>
+
+  <!-- LIVE TICKER MARQUEE -->
+  <div class="ticker-wrap" aria-hidden="false">
+    <div class="ticker-track" id="ticker-track">
+      <span class="ticker-item">📡 Loading live coastal signal…</span>
+    </div>
+  </div>
+
+  <!-- VIBE CHECK / PROBLEM -->
+  <section class="vibe" id="vibe">
+    <p class="eyebrow">the vibe check</p>
+    <h2 class="section-title">Sensors miss stuff.<br>People don't.</h2>
+    <div class="bento">
+      <div class="bento-card bento-lg card-lavender reveal">
+        <span class="bento-emoji">🛟</span>
+        <h3>Buoys can't be everywhere</h3>
+        <p>Fixed sensors cover fixed points. A rip current at some random beach, a swell surge past a fishing jetty at 6am — completely unlogged.</p>
+      </div>
+      <div class="bento-card card-mint reveal">
+        <span class="bento-emoji">👀</span>
+        <h3>Ground-truth gets lost</h3>
+        <p>Fishermen and coastal folks see hazards in real time. There's just no fast lane for that info to reach INCOIS.</p>
+      </div>
+      <div class="bento-card card-peach reveal">
+        <span class="bento-emoji">💬</span>
+        <h3>The internet already knows</h3>
+        <p>Panic posts, real warnings, memes — all mixed together online, unread by disaster teams until it's already viral.</p>
+      </div>
+      <div class="bento-card bento-lg card-sky reveal">
+        <span class="bento-emoji">🌊</span>
+        <h3>So we built the missing link</h3>
+        <p>One live radar that merges citizen reports, real satellite mapping, and live news + social signal — colour-coded by how serious it actually is, updating itself, no refresh needed.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how" id="how">
+    <p class="eyebrow">how it slaps</p>
+    <h2 class="section-title">Three feeds. One radar.</h2>
+    <div class="how-flow">
+      <div class="how-card reveal">
+        <div class="how-num">01</div>
+        <h3>📱 Citizen reports</h3>
+        <p>Geo-tagged photo/video hazard reports. Works offline, syncs later — built for coastal dead zones.</p>
+      </div>
+      <div class="how-arrow">➝</div>
+      <div class="how-card reveal">
+        <div class="how-num">02</div>
+        <h3>🧠 Signal analytics</h3>
+        <p>Google News + Reddit scanned live for hazard keywords, scored by severity and region, multilingual-ready.</p>
+      </div>
+      <div class="how-arrow">➝</div>
+      <div class="how-card reveal">
+        <div class="how-num">03</div>
+        <h3>🛰️ Ops radar</h3>
+        <p>Everything lands on one live satellite map — verified reports, chatter hotspots, ranked by urgency.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE RADAR (map) -->
+  <section class="radar" id="radar">
+    <p class="eyebrow">live, right now</p>
+    <h2 class="section-title">The radar</h2>
+    <p class="section-sub">Real satellite imagery, locked to India's coast. Dots are colour-coded by how serious things are — hover one.</p>
+    <div class="radar-frame">
+      <div id="hazard-map"></div>
+      <div id="globe-tooltip" class="globe-tooltip" hidden></div>
+    </div>
+    <div class="severity-legend">
+      <span class="legend-item"><span class="legend-dot major"></span> Major hazard</span>
+      <span class="legend-item"><span class="legend-dot minor"></span> Warning</span>
+      <span class="legend-item"><span class="legend-dot quiet"></span> All quiet</span>
+    </div>
+  </section>
+
+  <!-- LIVE SIGNAL FEED -->
+  <section class="tea" id="tea">
+    <p class="eyebrow">the live tea ☕</p>
+    <h2 class="section-title">Coastal signal feed</h2>
+    <p class="section-sub">Pulled live from Google News + Reddit — this is real, not a mockup. Search a region above, or just scroll.</p>
+    <div class="feed-panel">
+      <div class="feed-head">
+        <span class="feed-status" id="signal-status"><span class="dot dot-live"></span> LIVE</span>
+        <button class="signal-clear" id="signal-clear" hidden>← back to live</button>
+        <span class="feed-clock" id="signal-clock">--:--:--</span>
+      </div>
+      <div class="feed-list" id="signal-feed">
+        <div class="signal-loading">Tuning in…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ALERTS -->
+  <section class="alerts" id="alerts">
+    <p class="eyebrow">stay safe bestie</p>
+    <h2 class="section-title">Alerts &amp; prep</h2>
+    <div class="alerts-grid">
+      <div class="prevention-card reveal">
+        <h3>🚧 If something major hits near you</h3>
+        <ul class="prevention-list">
+          <li>Get away from the shoreline + low coastal roads, now</li>
+          <li>No fishing, no swimming, until the official all-clear</li>
+          <li>Trust INCOIS / district advisories over random forwards</li>
+          <li>Keep your phone charged + ID + documents ready</li>
+          <li>Check on neighbours who might've missed the alert</li>
+        </ul>
+      </div>
+      <div class="alert-form-card reveal">
+        <h3>🔔 Get pinged for your region</h3>
+        <p>Drop an email/phone + a region — first to know if it goes major there.</p>
+        <form class="alert-form" id="alert-form">
+          <input type="text" id="alert-contact" placeholder="Email or phone" required />
+          <input type="text" id="alert-region" placeholder="Region" />
+          <button type="submit">Notify me</button>
+        </form>
+        <p class="alert-form-status" id="alert-form-status"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESOURCES (real links) -->
+  <section class="resources" id="resources">
+    <p class="eyebrow">the real stuff</p>
+    <h2 class="section-title">Official resources</h2>
+    <p class="section-sub">Direct links to the actual agencies — bookmark these, not us, for anything urgent.</p>
+    <div class="resource-grid">
+      <a class="resource-card card-sky reveal" href="https://incois.gov.in/site/index.jsp" target="_blank" rel="noopener noreferrer">
+        <span class="bento-emoji">🌊</span>
+        <h4>INCOIS</h4>
+        <p>Official tsunami, high-wave &amp; storm-surge bulletins, live.</p>
+        <span class="resource-link">incois.gov.in ↗</span>
+      </a>
+      <a class="resource-card card-mint reveal" href="https://tsunami.incois.gov.in/TEWS/" target="_blank" rel="noopener noreferrer">
+        <span class="bento-emoji">🛰️</span>
+        <h4>Indian Tsunami Early Warning Centre</h4>
+        <p>The actual national early-warning system, since 2007.</p>
+        <span class="resource-link">tsunami.incois.gov.in ↗</span>
+      </a>
+      <a class="resource-card card-peach reveal" href="https://ndma.gov.in/" target="_blank" rel="noopener noreferrer">
+        <span class="bento-emoji">🏛️</span>
+        <h4>NDMA</h4>
+        <p>National Disaster Management Authority — policy &amp; response.</p>
+        <span class="resource-link">ndma.gov.in ↗</span>
+      </a>
+      <a class="resource-card card-lavender reveal" href="https://mausam.imd.gov.in/" target="_blank" rel="noopener noreferrer">
+        <span class="bento-emoji">🌤️</span>
+        <h4>IMD</h4>
+        <p>India Meteorological Department — cyclone &amp; weather warnings.</p>
+        <span class="resource-link">mausam.imd.gov.in ↗</span>
+      </a>
+      <div class="resource-card card-sky reveal helpline-card">
+        <span class="bento-emoji">📞</span>
+        <h4>NDMA Helpline</h4>
+        <p>Toll-free, national disaster helpline.</p>
+        <span class="resource-link resource-tel">1078 · 011-1078</span>
+      </div>
+      <div class="resource-card card-mint reveal helpline-card">
+        <span class="bento-emoji">☎️</span>
+        <h4>NDMA Control Room</h4>
+        <p>24×7 national emergency response line.</p>
+        <span class="resource-link resource-tel">011-26701728</span>
+      </div>
+      <a class="resource-card card-peach reveal" href="https://zoomearth.com/" target="_blank" rel="noopener noreferrer">
+        <span class="bento-emoji">🌀</span>
+        <h4>Zoom Earth</h4>
+        <p>Live global storm &amp; cyclone tracking on satellite imagery.</p>
+        <span class="resource-link">zoomearth.com ↗</span>
+      </a>
+      <a class="resource-card card-lavender reveal" href="https://earthquake.usgs.gov/earthquakes/map/" target="_blank" rel="noopener noreferrer">
+        <span class="bento-emoji">🌍</span>
+        <h4>USGS Earthquakes</h4>
+        <p>Live global seismic activity — a major tsunami trigger.</p>
+        <span class="resource-link">earthquake.usgs.gov ↗</span>
+      </a>
+      <a class="resource-card card-sky reveal" href="https://reliefweb.int/updates?advanced-search=%28PC114%29" target="_blank" rel="noopener noreferrer">
+        <span class="bento-emoji">🆘</span>
+        <h4>ReliefWeb India</h4>
+        <p>UN-run humanitarian disaster updates, India-filtered.</p>
+        <span class="resource-link">reliefweb.int ↗</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- LIVE SEISMIC FEED (USGS, real, no key needed) -->
+  <section class="quake" id="quake">
+    <p class="eyebrow">tsunami trigger watch</p>
+    <h2 class="section-title">Live seismic activity</h2>
+    <p class="section-sub">Pulled straight from USGS, live — most tsunamis start as an earthquake. Magnitude 4.5+, past 24 hours, worldwide.</p>
+    <div class="feed-panel">
+      <div class="feed-head">
+        <span class="feed-status" id="quake-status"><span class="dot dot-live"></span> LIVE — USGS</span>
+        <span class="feed-clock" id="quake-clock">--:--:--</span>
+      </div>
+      <div class="feed-list" id="quake-feed">
+        <div class="signal-loading">Reading seismographs…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE WIND & WAVE MAP -->
+  <section class="windy" id="windy">
+    <p class="eyebrow">live &amp; real</p>
+    <h2 class="section-title">Live wind &amp; wave map</h2>
+    <p class="section-sub">Real-time wind and wave conditions over the Indian Ocean, via Windy.com — genuinely live, not a screenshot.</p>
+    <div class="radar-frame windy-frame">
+      <iframe
+        title="Live wind and wave map over India"
+        src="https://embed.windy.com/embed2.html?lat=15.0&lon=78.0&detailLat=15.0&detailLon=78.0&width=650&height=450&zoom=5&level=surface&overlay=waves&menu=&message=true&marker=&calendar=now&pressure=&type=map&location=coordinates&detail=&metricWind=default&metricTemp=default&radarRange=-1"
+        loading="lazy"
+        frameborder="0">
+      </iframe>
+    </div>
+  </section>
+
+  <!-- TECH STACK -->
+  <section class="stack" id="stack">
+    <p class="eyebrow">built with</p>
+    <h2 class="section-title">Under the hood</h2>
+    <div class="stack-grid">
+      <div class="stack-col reveal"><h4>📱 Citizen app</h4><p>React Native · offline-first queue · geolocation · media upload</p></div>
+      <div class="stack-col reveal"><h4>🧠 Signal analytics</h4><p>Python · spaCy / IndicNLP · Google News + Reddit ingestion</p></div>
+      <div class="stack-col reveal"><h4>🛰️ Platform</h4><p>Node.js · PostgreSQL + PostGIS · Leaflet · live satellite tiles</p></div>
+      <div class="stack-col reveal"><h4>☁️ Infra</h4><p>Vercel functions · CDN media · role-based INCOIS access</p></div>
+    </div>
+  </section>
+
+  <!-- SQUAD -->
+  <section class="squad" id="squad">
+    <p class="eyebrow">the squad</p>
+    <h2 class="section-title">Team Tide Line</h2>
+    <div class="squad-grid">
+      <div class="squad-card card-lavender reveal"><span class="squad-role">Team Lead</span><span class="squad-name">Siddharth Vikas Sharma</span></div>
+      <div class="squad-card card-mint reveal"><span class="squad-role">Frontend</span><span class="squad-name">Aditya Pramod Shedge</span></div>
+      <div class="squad-card card-peach reveal"><span class="squad-role">Backend</span><span class="squad-name">Harsh Prabhakar Shelke</span></div>
+      <div class="squad-card card-sky reveal"><span class="squad-role">ML / NLP</span><span class="squad-name">Pritam Kudiram Maity</span></div>
+      <div class="squad-card card-lavender reveal"><span class="squad-role">Design</span><span class="squad-name">Saachi Vinod Sodekar</span></div>
+      <div class="squad-card card-mint reveal"><span class="squad-role">Research</span><span class="squad-name">Swarali Chainik Salunkhe</span></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <a class="nav-brand-footer" href="#top">🌊 <b>Tide Line</b></a>
+  <p>SIH25039 · Ministry of Earth Sciences (INCOIS) · built for the coastline, not the leaderboard</p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module" src="script.js"></script>
+</body>
+</html>
